@@ -45,14 +45,33 @@ The project follows Django's Model-View-Template (MVT) architecture.
 ## Project Structure
 
 ```text
-expense-tracker-budget-manager/
+Expense-Tracker-Budget-Manager/
 │
 ├── config/
+│   ├── __init__.py
+│   ├── asgi.py
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+│
 ├── core/
+│   ├── migrations/
+│   │   ├── __init__.py
+│   │   └── 0001_initial.py
+│   │
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── models.py
+│   ├── tests.py
+│   └── views.py
+│
 ├── templates/
 ├── static/
 ├── media/
 ├── venv/
+│
+├── db.sqlite3
 ├── manage.py
 ├── requirements.txt
 ├── .gitignore
