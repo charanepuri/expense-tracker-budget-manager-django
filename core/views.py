@@ -20,6 +20,13 @@ from django.shortcuts import get_object_or_404, redirect
 
 from .forms import TransactionForm
 
+
+from django.db.models import Count
+from django.db.models.deletion import ProtectedError
+
+from .category_forms import CategoryForm
+
+
 def get_month_start(year, month):
     return date(year, month, 1)
 
@@ -387,5 +394,188 @@ def transaction_delete(request, pk):
         "core/transaction_confirm_delete.html",
         {
             "transaction": transaction,
+        }
+    )
+
+
+
+@login_required
+def category_list(request):
+
+    categories = Category.objects.filter(
+        user=request.user
+    ).annotate(
+        transaction_count=Count("transactions", distinct=True),
+        budget_count=Count("budgets", distinct=True)
+    ).order_by(
+        "category_type", "name"
+    )
+
+    context = {
+        "categories": categories,
+
+        "total_categories": categories.count(),
+
+        "income_categories": categories.filter(
+            category_type="income"
+        ).count(),
+
+        "expense_categories": categories.filter(
+            category_type="expense"
+        ).count(),
+
+        "active_categories": categories.filter(
+            is_active=True
+        ).count(),
+    }
+
+    return render(
+        request,
+        "core/category_list.html",
+        context
+    )
+
+
+@login_required
+def category_create(request):
+
+    if request.method == "POST":
+
+        form = CategoryForm(
+            request.POST,
+            user=request.user
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                "Category created successfully!"
+            )
+
+            return redirect("category_list")
+
+    else:
+
+        form = CategoryForm(user=request.user)
+
+    return render(
+        request,
+        "core/category_form.html",
+        {
+            "form": form,
+            "page_title": "Create Category",
+        }
+    )
+
+
+@login_required
+def category_update(request, pk):
+
+    category = get_object_or_404(
+        Category,
+        pk=pk,
+        user=request.user
+    )
+
+    if request.method == "POST":
+
+        form = CategoryForm(
+            request.POST,
+            instance=category,
+            user=request.user
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                "Category updated successfully!"
+            )
+
+            return redirect("category_list")
+
+    else:
+
+        form = CategoryForm(
+            instance=category,
+            user=request.user
+        )
+
+    return render(
+        request,
+        "core/category_form.html",
+        {
+            "form": form,
+            "page_title": "Edit Category",
+            "category": category,
+        }
+    )
+
+
+@login_required
+def category_toggle_status(request, pk):
+
+    if request.method != "POST":
+        return redirect("category_list")
+
+    category = get_object_or_404(
+        Category,
+        pk=pk,
+        user=request.user
+    )
+
+    category.is_active = not category.is_active
+    category.save(update_fields=["is_active"])
+
+    status = "activated" if category.is_active else "deactivated"
+
+    messages.success(
+        request,
+        f"Category {status} successfully!"
+    )
+
+    return redirect("category_list")
+
+
+@login_required
+def category_delete(request, pk):
+
+    category = get_object_or_404(
+        Category,
+        pk=pk,
+        user=request.user
+    )
+
+    if request.method == "POST":
+
+        try:
+
+            category.delete()
+
+            messages.success(
+                request,
+                "Category deleted successfully!"
+            )
+
+        except ProtectedError:
+
+            messages.error(
+                request,
+                "This category has associated transactions or budgets. "
+                "Deactivate it instead."
+            )
+
+        return redirect("category_list")
+
+    return render(
+        request,
+        "core/category_confirm_delete.html",
+        {
+            "category": category,
         }
     )

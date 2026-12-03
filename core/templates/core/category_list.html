@@ -1,0 +1,177 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}Categories | FinTrack{% endblock %}
+{% block page_heading %}Categories{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-welcome mb-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+        <div>
+            <h4>Category Management</h4>
+            <p>Organize and manage your income and expense categories.</p>
+        </div>
+
+        <a href="{% url 'category_create' %}" class="btn btn-add">
+            <i class="fa-solid fa-plus me-2"></i>
+            Add Category
+        </a>
+
+    </div>
+
+</div>
+
+<!-- Category Summary -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-header">Total Categories</div>
+            <h3>{{ total_categories }}</h3>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-header">Income Categories</div>
+            <h3 class="income-text">{{ income_categories }}</h3>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-header">Expense Categories</div>
+            <h3 class="expense-text">{{ expense_categories }}</h3>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-header">Active Categories</div>
+            <h3>{{ active_categories }}</h3>
+        </div>
+    </div>
+
+</div>
+
+<!-- Category Table -->
+
+<div class="dashboard-panel">
+
+    <div class="mb-4">
+        <h5>All Categories</h5>
+        <p>Your personalized financial categories.</p>
+    </div>
+
+    {% if categories %}
+
+    <div class="table-responsive">
+
+        <table class="table transaction-table align-middle">
+
+            <thead>
+                <tr>
+                    <th>Category Name</th>
+                    <th>Type</th>
+                    <th>Transactions</th>
+                    <th>Budgets</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for category in categories %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ category.name }}</strong>
+                    </td>
+
+                    <td>
+                        {% if category.category_type == "income" %}
+                            <span class="type-income">Income</span>
+                        {% else %}
+                            <span class="type-expense">Expense</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ category.transaction_count }}</td>
+
+                    <td>{{ category.budget_count }}</td>
+
+                    <td>
+                        {% if category.is_active %}
+                            <span class="status-active">Active</span>
+                        {% else %}
+                            <span class="status-inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ category.created_at|date:"d M Y" }}</td>
+
+                    <td>
+
+                        <div class="d-flex gap-2">
+
+                            <a href="{% url 'category_update' category.pk %}"
+                               class="action-button edit-action"
+                               title="Edit">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+
+                            <form method="POST"
+                                  action="{% url 'category_toggle_status' category.pk %}">
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="action-button status-action"
+                                        title="Toggle status">
+                                    <i class="fa-solid fa-power-off"></i>
+                                </button>
+                            </form>
+
+                            <a href="{% url 'category_delete' category.pk %}"
+                               class="action-button delete-action"
+                               title="Delete">
+                                <i class="fa-solid fa-trash"></i>
+                            </a>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <i class="fa-solid fa-layer-group"></i>
+        <strong>No categories created yet.</strong>
+        <span>Create your first income or expense category.</span>
+
+        <a href="{% url 'category_create' %}" class="btn btn-add mt-3">
+            Add Your First Category
+        </a>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

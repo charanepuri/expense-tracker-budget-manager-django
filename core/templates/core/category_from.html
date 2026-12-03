@@ -1,0 +1,92 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}{{ page_title }} | FinTrack{% endblock %}
+{% block page_heading %}{{ page_title }}{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-welcome mb-4">
+    <h4>{{ page_title }}</h4>
+    <p>Create or update your financial category.</p>
+</div>
+
+<div class="form-container">
+
+    <div class="dashboard-panel">
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="mb-4">
+
+                <label class="form-label">Category Name</label>
+
+                {{ form.name }}
+
+                {% for error in form.name.errors %}
+                    <small class="text-danger">{{ error }}</small>
+                {% endfor %}
+
+            </div>
+
+            <div class="mb-4">
+
+                <label class="form-label">Category Type</label>
+
+                {{ form.category_type }}
+
+                {% for error in form.category_type.errors %}
+                    <small class="text-danger">{{ error }}</small>
+                {% endfor %}
+
+            </div>
+
+            <div class="mb-4">
+
+                <label class="form-label">Description</label>
+
+                {{ form.description }}
+
+                {% for error in form.description.errors %}
+                    <small class="text-danger">{{ error }}</small>
+                {% endfor %}
+
+            </div>
+
+            {% if category %}
+                <div class="mb-4">
+                    <small class="text-secondary">
+                        Category status:
+                        {% if category.is_active %}Active{% else %}Inactive{% endif %}
+                    </small>
+                </div>
+            {% endif %}
+
+            <div class="d-flex gap-3 flex-wrap">
+
+                <button type="submit" class="btn btn-add">
+                    <i class="fa-solid fa-check me-2"></i>
+                    Save Category
+                </button>
+
+                <a href="{% url 'category_list' %}" class="btn btn-cancel">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

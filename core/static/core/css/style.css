@@ -824,3 +824,64 @@ body.light-theme .form-select {
         min-width: 850px;
     }
 }
+
+
+/* Phase 6 - Category Management */
+
+.status-active,
+.status-inactive {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.status-active {
+    background: rgba(16, 185, 129, 0.12);
+    color: #10b981;
+}
+
+.status-inactive {
+    background: rgba(148, 163, 184, 0.12);
+    color: #94a3b8;
+}
+
+.status-action {
+    border: none;
+    background: rgba(245, 158, 11, 0.12);
+    color: #f59e0b;
+    cursor: pointer;
+}
+
+.status-action:hover {
+    background: rgba(245, 158, 11, 0.22);
+}
+
+.category-summary-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.category-summary-card h3 {
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.category-summary-card small {
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+@media (max-width: 576px) {
+
+    .transaction-table {
+        min-width: 850px;
+    }
+
+    .dashboard-welcome .btn-add {
+        width: 100%;
+        text-align: center;
+    }
+}

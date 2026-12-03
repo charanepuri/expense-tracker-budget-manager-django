@@ -61,10 +61,13 @@
                 <span>Budgets</span>
             </a>
 
-            <a href="#" class="nav-link">
-                <i class="fa-solid fa-layer-group"></i>
-                <span>Categories</span>
-            </a>
+            
+                <a href="{% url 'category_list' %}"
+                class="nav-link {% if 'category' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>Categories</span>
+                </a>
+
 
             <div class="sidebar-label">MANAGEMENT</div>
 
