@@ -1,0 +1,111 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}Dashboard | FinTrack{% endblock %}
+
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-welcome mb-4">
+    <h4>Financial Overview</h4>
+    <p class="text-secondary">
+        Track your money and stay in control of your finances.
+    </p>
+</div>
+
+<div class="row g-4">
+
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-header">
+                <span>Total Balance</span>
+                <i class="fa-solid fa-wallet"></i>
+            </div>
+            <h3>₹0.00</h3>
+            <small>Available balance</small>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-header">
+                <span>Total Income</span>
+                <i class="fa-solid fa-arrow-trend-up income-icon"></i>
+            </div>
+            <h3>₹0.00</h3>
+            <small>Income received</small>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-header">
+                <span>Total Expenses</span>
+                <i class="fa-solid fa-arrow-trend-down expense-icon"></i>
+            </div>
+            <h3>₹0.00</h3>
+            <small>Money spent</small>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-header">
+                <span>Monthly Budget</span>
+                <i class="fa-solid fa-chart-pie budget-icon"></i>
+            </div>
+            <h3>₹0.00</h3>
+            <small>Budget allocated</small>
+        </div>
+    </div>
+
+</div>
+
+<div class="row g-4 mt-2">
+
+    <div class="col-12 col-lg-8">
+        <div class="dashboard-panel">
+            <h5>Financial Analytics</h5>
+            <p>Income and expense trends will appear here.</p>
+
+            <div class="chart-placeholder">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Analytics coming in Phase 4</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="dashboard-panel">
+            <h5>Budget Overview</h5>
+            <p>Monitor your monthly spending limits.</p>
+
+            <div class="empty-state">
+                <i class="fa-solid fa-wallet"></i>
+                <span>No budgets available yet.</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="dashboard-panel mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h5>Recent Transactions</h5>
+            <p>Keep track of your latest activities.</p>
+        </div>
+
+        <span class="coming-soon">Coming Soon</span>
+    </div>
+
+    <div class="empty-state">
+        <i class="fa-solid fa-receipt"></i>
+        <span>Your transactions will appear here.</span>
+    </div>
+
+</div>
+
+{% endblock %}
