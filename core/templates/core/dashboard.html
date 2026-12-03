@@ -2,17 +2,23 @@
 {% extends 'core/base.html' %}
 
 {% block title %}Dashboard | FinTrack{% endblock %}
-
 {% block page_heading %}Dashboard{% endblock %}
 
 {% block content %}
 
 <div class="dashboard-welcome mb-4">
     <h4>Financial Overview</h4>
-    <p class="text-secondary">
-        Track your money and stay in control of your finances.
-    </p>
+    <p>Here's an overview of your financial activities.</p>
 </div>
+
+{% if not request.user.is_authenticated %}
+<div class="alert alert-info">
+    Sign in to view your personal financial information.
+    Financial summaries will appear after you add transactions.
+</div>
+{% endif %}
+
+<!-- Financial Summary Cards -->
 
 <div class="row g-4">
 
@@ -22,8 +28,8 @@
                 <span>Total Balance</span>
                 <i class="fa-solid fa-wallet"></i>
             </div>
-            <h3>₹0.00</h3>
-            <small>Available balance</small>
+            <h3>₹{{ balance|floatformat:2 }}</h3>
+            <small>Lifetime available balance</small>
         </div>
     </div>
 
@@ -33,8 +39,8 @@
                 <span>Total Income</span>
                 <i class="fa-solid fa-arrow-trend-up income-icon"></i>
             </div>
-            <h3>₹0.00</h3>
-            <small>Income received</small>
+            <h3>₹{{ income_total|floatformat:2 }}</h3>
+            <small>Lifetime income received</small>
         </div>
     </div>
 
@@ -44,8 +50,8 @@
                 <span>Total Expenses</span>
                 <i class="fa-solid fa-arrow-trend-down expense-icon"></i>
             </div>
-            <h3>₹0.00</h3>
-            <small>Money spent</small>
+            <h3>₹{{ expense_total|floatformat:2 }}</h3>
+            <small>Lifetime money spent</small>
         </div>
     </div>
 
@@ -55,57 +61,357 @@
                 <span>Monthly Budget</span>
                 <i class="fa-solid fa-chart-pie budget-icon"></i>
             </div>
-            <h3>₹0.00</h3>
-            <small>Budget allocated</small>
+            <h3>₹{{ monthly_budget|floatformat:2 }}</h3>
+            <small>{{ today|date:"F Y" }} budget allocated</small>
         </div>
     </div>
 
 </div>
 
+<!-- Monthly Summary -->
+
+<div class="dashboard-panel mt-4">
+
+    <div class="panel-heading">
+        <div>
+            <h5>Monthly Financial Summary</h5>
+            <p>{{ today|date:"F Y" }} income and expenses</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+
+        <div class="col-md-4">
+            <div class="monthly-stat income-stat">
+                <span>Monthly Income</span>
+                <h4>₹{{ monthly_income|floatformat:2 }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="monthly-stat expense-stat">
+                <span>Monthly Expenses</span>
+                <h4>₹{{ monthly_expenses|floatformat:2 }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="monthly-stat balance-stat">
+                <span>Monthly Net</span>
+                <h4>₹{{ monthly_balance|floatformat:2 }}</h4>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Charts -->
+
 <div class="row g-4 mt-2">
 
     <div class="col-12 col-lg-8">
         <div class="dashboard-panel">
-            <h5>Financial Analytics</h5>
-            <p>Income and expense trends will appear here.</p>
+            <h5>Income vs Expenses</h5>
+            <p>Financial trends over the last six months.</p>
 
-            <div class="chart-placeholder">
-                <i class="fa-solid fa-chart-line"></i>
-                <span>Analytics coming in Phase 4</span>
+            <div class="chart-container">
+                <canvas id="incomeExpenseChart"></canvas>
             </div>
         </div>
     </div>
 
     <div class="col-12 col-lg-4">
         <div class="dashboard-panel">
-            <h5>Budget Overview</h5>
-            <p>Monitor your monthly spending limits.</p>
+            <h5>Expense Breakdown</h5>
+            <p>Current month's category-wise expenses.</p>
 
-            <div class="empty-state">
-                <i class="fa-solid fa-wallet"></i>
-                <span>No budgets available yet.</span>
+            <div class="chart-container doughnut-container">
+                <canvas id="expenseCategoryChart"></canvas>
+            </div>
+
+            <div id="categoryEmpty" class="empty-state">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>No expense data available.</span>
             </div>
         </div>
     </div>
 
 </div>
 
+<!-- Budget Overview -->
+
 <div class="dashboard-panel mt-4">
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-            <h5>Recent Transactions</h5>
-            <p>Keep track of your latest activities.</p>
+    <h5>Budget Overview</h5>
+    <p>Track your category-wise monthly budget utilization.</p>
+
+    {% for budget in budget_data %}
+
+    <div class="budget-item">
+
+        <div class="budget-info">
+            <strong>{{ budget.category }}</strong>
+            <span>₹{{ budget.spent|floatformat:2 }} /
+                ₹{{ budget.amount|floatformat:2 }}</span>
         </div>
 
-        <span class="coming-soon">Coming Soon</span>
+        <div class="budget-progress">
+            <div
+                class="budget-progress-bar {% if budget.percentage >= 100 %}over-budget{% endif %}"
+                style="width: {{ budget.progress_width }}%;"
+            ></div>
+        </div>
+
+        <small>
+            {{ budget.percentage|floatformat:1 }}% utilized
+            · Remaining: ₹{{ budget.remaining|floatformat:2 }}
+        </small>
+
     </div>
+
+    {% empty %}
+
+    <div class="empty-state">
+        <i class="fa-solid fa-wallet"></i>
+        <span>No monthly budgets have been created yet.</span>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+<!-- Recent Transactions -->
+
+<div class="dashboard-panel mt-4">
+
+    <h5>Recent Transactions</h5>
+    <p>Your five latest financial activities.</p>
+
+    {% if recent_transactions %}
+
+    <div class="table-responsive">
+
+        <table class="table transaction-table align-middle">
+
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Type</th>
+                    <th>Date</th>
+                    <th>Payment</th>
+                    <th class="text-end">Amount</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for transaction in recent_transactions %}
+
+                <tr>
+                    <td>{{ transaction.category.name }}</td>
+
+                    <td>
+                        {% if transaction.transaction_type == "income" %}
+                            <span class="type-income">Income</span>
+                        {% else %}
+                            <span class="type-expense">Expense</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ transaction.date|date:"d M Y" }}</td>
+
+                    <td>{{ transaction.get_payment_method_display }}</td>
+
+                    <td class="text-end fw-semibold">
+                        {% if transaction.transaction_type == "income" %}
+                            <span class="income-text">
+                                +₹{{ transaction.amount|floatformat:2 }}
+                            </span>
+                        {% else %}
+                            <span class="expense-text">
+                                -₹{{ transaction.amount|floatformat:2 }}
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
 
     <div class="empty-state">
         <i class="fa-solid fa-receipt"></i>
-        <span>Your transactions will appear here.</span>
+        <span>No transactions recorded yet.</span>
     </div>
 
+    {% endif %}
+
 </div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+const readJSON = id => JSON.parse(
+    document.getElementById(id).textContent
+);
+
+const labels = readJSON("monthly-labels-data");
+const incomeData = readJSON("income-data");
+const expenseData = readJSON("expense-data");
+
+const categoryLabels = readJSON("category-labels-data");
+const categoryValues = readJSON("category-values-data");
+
+    const styles = getComputedStyle(document.body);
+
+    const textColor = styles.getPropertyValue('--text-secondary').trim() || '#94a3b8';
+    const borderColor = styles.getPropertyValue('--border').trim() || '#253149';
+
+    // Income vs Expenses Chart
+
+    const incomeCanvas = document.getElementById("incomeExpenseChart");
+
+    new Chart(incomeCanvas, {
+
+        type: "line",
+
+        data: {
+            labels: labels,
+
+            datasets: [
+                {
+                    label: "Income",
+                    data: incomeData,
+                    borderColor: "#10b981",
+                    backgroundColor: "rgba(16,185,129,0.10)",
+                    fill: true,
+                    tension: 0.4
+                },
+
+                {
+                    label: "Expenses",
+                    data: expenseData,
+                    borderColor: "#f87171",
+                    backgroundColor: "rgba(248,113,113,0.08)",
+                    fill: true,
+                    tension: 0.4
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    labels: {
+                        color: textColor
+                    }
+                }
+            },
+
+            scales: {
+                x: {
+                    ticks: { color: textColor },
+                    grid: { color: borderColor }
+                },
+
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: textColor,
+                        callback: value => "₹" + value
+                    },
+                    grid: { color: borderColor }
+                }
+            }
+        }
+
+    });
+
+    // Expense Category Doughnut Chart
+
+    const categoryCanvas = document.getElementById("expenseCategoryChart");
+    const categoryEmpty = document.getElementById("categoryEmpty");
+
+    if (categoryValues.length > 0) {
+
+        categoryCanvas.style.display = "block";
+        categoryEmpty.style.display = "none";
+
+        new Chart(categoryCanvas, {
+
+            type: "doughnut",
+
+            data: {
+                labels: categoryLabels,
+
+                datasets: [{
+                    data: categoryValues,
+
+                    backgroundColor: [
+                        "#10b981",
+                        "#3b82f6",
+                        "#f59e0b",
+                        "#ef4444",
+                        "#8b5cf6",
+                        "#06b6d4",
+                        "#ec4899",
+                        "#84cc16"
+                    ],
+
+                    borderWidth: 0
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            color: textColor,
+                            padding: 15
+                        }
+                    }
+                }
+            }
+
+        });
+
+    } else {
+
+        categoryCanvas.style.display = "none";
+        categoryEmpty.style.display = "flex";
+
+    }
+
+});
+
+</script>
+
+{{ monthly_labels|json_script:"monthly-labels-data" }}
+{{ income_chart_data|json_script:"income-data" }}
+{{ expense_chart_data|json_script:"expense-data" }}
+{{ category_labels|json_script:"category-labels-data" }}
+{{ category_values|json_script:"category-values-data" }}
 
 {% endblock %}

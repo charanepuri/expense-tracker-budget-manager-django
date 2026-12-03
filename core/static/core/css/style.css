@@ -458,3 +458,170 @@ body.light-theme .topbar {
     padding: 7px 12px;
     border-radius: 20px;
 }
+
+
+
+/* Phase 4 - Dynamic Dashboard */
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.monthly-stat {
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-secondary);
+}
+
+.monthly-stat span {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.monthly-stat h4 {
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.income-stat h4,
+.income-text {
+    color: #10b981;
+}
+
+.expense-stat h4,
+.expense-text {
+    color: #f87171;
+}
+
+.balance-stat h4 {
+    color: #60a5fa;
+}
+
+/* Chart containers */
+
+.chart-container {
+    position: relative;
+    height: 300px;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.doughnut-container {
+    height: 260px;
+}
+
+/* Budget progress */
+
+.budget-item {
+    margin-top: 25px;
+}
+
+.budget-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 12px;
+}
+
+.budget-info strong {
+    color: var(--text-primary);
+}
+
+.budget-info span,
+.budget-item small {
+    color: var(--text-secondary);
+}
+
+.budget-progress {
+    height: 9px;
+    background: var(--bg-hover);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.budget-progress-bar {
+    height: 100%;
+    max-width: 100%;
+    background: #10b981;
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
+
+.budget-progress-bar.over-budget {
+    background: #ef4444;
+}
+
+.budget-item small {
+    font-size: 10px;
+}
+
+/* Transaction table */
+
+.transaction-table {
+    color: var(--text-primary);
+    margin-top: 20px;
+    font-size: 12px;
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--text-primary);
+    --bs-table-border-color: var(--border);
+}
+
+.transaction-table th {
+    color: var(--text-secondary);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+
+.transaction-table td {
+    padding-top: 15px;
+    padding-bottom: 15px;
+}
+
+.type-income,
+.type-expense {
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.type-income {
+    color: #10b981;
+    background: rgba(16, 185, 129, 0.12);
+}
+
+.type-expense {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.12);
+}
+
+@media (max-width: 576px) {
+
+    .budget-info {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .chart-container {
+        height: 250px;
+    }
+
+    .monthly-stat h4 {
+        font-size: 18px;
+    }
+
+    .dashboard-panel {
+        padding: 17px;
+    }
+}

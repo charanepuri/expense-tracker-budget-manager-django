@@ -1,6 +1,244 @@
 
+import json
+
+from datetime import date
+from decimal import Decimal
+
+from django.contrib.auth.decorators import login_required
+from django.db.models import Sum
+from django.db.models.functions import Coalesce
 from django.shortcuts import render
+
+from .models import Category, Transaction, Budget
+
+from django.utils import timezone
+
+def get_month_start(year, month):
+    return date(year, month, 1)
+
+
+def get_previous_month(year, month):
+    if month == 1:
+        return year - 1, 12
+
+    return year, month - 1
 
 
 def dashboard(request):
-    return render(request, "core/dashboard.html")
+
+    today = timezone.localdate()
+
+    if request.user.is_authenticated:
+        user = request.user
+
+        transactions = Transaction.objects.filter(user=user)
+
+        income_total = transactions.filter(
+            transaction_type=Transaction.TransactionType.INCOME
+        ).aggregate(
+            total=Coalesce(
+                Sum("amount"),
+                Decimal("0.00")
+            )
+        )["total"]
+
+        expense_total = transactions.filter(
+            transaction_type=Transaction.TransactionType.EXPENSE
+        ).aggregate(
+            total=Coalesce(
+                Sum("amount"),
+                Decimal("0.00")
+            )
+        )["total"]
+
+        balance = income_total - expense_total
+
+        # Current month calculations
+
+        month_start = get_month_start(today.year, today.month)
+
+        current_month_transactions = transactions.filter(
+            date__year=today.year,
+            date__month=today.month
+        )
+
+        monthly_income = current_month_transactions.filter(
+            transaction_type=Transaction.TransactionType.INCOME
+        ).aggregate(
+            total=Coalesce(Sum("amount"), Decimal("0.00"))
+        )["total"]
+
+        monthly_expenses = current_month_transactions.filter(
+            transaction_type=Transaction.TransactionType.EXPENSE
+        ).aggregate(
+            total=Coalesce(Sum("amount"), Decimal("0.00"))
+        )["total"]
+
+        monthly_budget = Budget.objects.filter(
+            user=user,
+            month=month_start
+        ).aggregate(
+            total=Coalesce(Sum("amount"), Decimal("0.00"))
+        )["total"]
+
+        monthly_balance = monthly_income - monthly_expenses
+
+        # Budget utilization by category
+
+        budget_records = Budget.objects.filter(
+            user=user,
+            month=month_start
+        ).select_related("category")
+
+        budget_category_ids = [
+            budget.category_id for budget in budget_records
+        ]
+
+        budget_spending = current_month_transactions.filter(
+            transaction_type=Transaction.TransactionType.EXPENSE,
+            category_id__in=budget_category_ids
+        ).values(
+            "category_id"
+        ).annotate(
+            spent=Sum("amount")
+        )
+
+        spending_map = {
+            item["category_id"]: item["spent"]
+            for item in budget_spending
+        }
+
+        budget_data = []
+
+        for budget in budget_records:
+            spent = spending_map.get(
+                budget.category_id,
+                Decimal("0.00")
+            )
+
+            percentage = (
+                float(spent / budget.amount * 100)
+                if budget.amount > 0 else 0
+            )
+
+            budget_data.append({
+                "category": budget.category.name,
+                "amount": float(budget.amount),
+                "spent": float(spent),
+                "remaining": float(budget.amount - spent),
+                "percentage": round(percentage, 2),
+                "progress_width": min(percentage, 100),
+            })
+
+        # Expense category breakdown
+
+        category_expenses = current_month_transactions.filter(
+            transaction_type=Transaction.TransactionType.EXPENSE
+        ).values(
+            "category__name"
+        ).annotate(
+            total=Sum("amount")
+        ).order_by("-total")
+
+        category_labels = [
+            item["category__name"]
+            for item in category_expenses
+        ]
+
+        category_values = [
+            float(item["total"])
+            for item in category_expenses
+        ]
+
+        # Last six months analytics
+
+        monthly_labels = []
+        income_chart_data = []
+        expense_chart_data = []
+
+        year, month = today.year, today.month
+
+        for _ in range(6):
+            start_date = get_month_start(year, month)
+
+            monthly_records = transactions.filter(
+                date__year=year,
+                date__month=month
+            )
+
+            monthly_totals = monthly_records.values(
+                "transaction_type"
+            ).annotate(
+                total=Sum("amount")
+            )
+
+            totals_map = {
+                item["transaction_type"]: float(item["total"])
+                for item in monthly_totals
+            }
+
+            monthly_labels.insert(0, start_date.strftime("%b %Y"))
+
+            income_chart_data.insert(
+                0,
+                totals_map.get("income", 0)
+            )
+
+            expense_chart_data.insert(
+                0,
+                totals_map.get("expense", 0)
+            )
+
+            year, month = get_previous_month(year, month)
+
+        # Recent transactions
+
+        recent_transactions = transactions.select_related(
+            "category"
+        ).order_by(
+            "-date", "-created_at"
+        )[:5]
+
+    else:
+        income_total = Decimal("0.00")
+        expense_total = Decimal("0.00")
+        balance = Decimal("0.00")
+
+        monthly_income = Decimal("0.00")
+        monthly_expenses = Decimal("0.00")
+        monthly_budget = Decimal("0.00")
+        monthly_balance = Decimal("0.00")
+
+        budget_data = []
+        category_labels = []
+        category_values = []
+
+        monthly_labels = []
+        income_chart_data = []
+        expense_chart_data = []
+
+        recent_transactions = []
+
+    context = {
+        "today": today,
+
+        "income_total": income_total,
+        "expense_total": expense_total,
+        "balance": balance,
+
+        "monthly_income": monthly_income,
+        "monthly_expenses": monthly_expenses,
+        "monthly_budget": monthly_budget,
+        "monthly_balance": monthly_balance,
+
+        "budget_data": budget_data,
+        "recent_transactions": recent_transactions,
+
+        "monthly_labels": monthly_labels,
+        "income_chart_data": income_chart_data,
+        "expense_chart_data": expense_chart_data,
+        "category_labels": category_labels,
+        "category_values": category_values,
+    }
+
+    return render(request, "core/dashboard.html", context)
