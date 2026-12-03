@@ -6,6 +6,50 @@ document.addEventListener("DOMContentLoaded", function () {
     const overlay = document.getElementById("sidebarOverlay");
     const themeToggle = document.getElementById("themeToggle");
 
+
+// Transaction category filtering
+
+const transactionType = document.getElementById("id_transaction_type");
+const categorySelect = document.getElementById("id_category");
+
+if (transactionType && categorySelect) {
+
+    function filterCategories() {
+
+        const selectedType = transactionType.value;
+
+        const options = Array.from(categorySelect.options);
+
+        options.forEach(option => {
+
+            if (!option.value) return;
+
+            const categoryType = option.dataset.categoryType;
+
+            option.hidden = (
+                selectedType &&
+                categoryType !== selectedType
+            );
+
+        });
+
+        const selectedOption = categorySelect.selectedOptions[0];
+
+        if (
+            selectedOption &&
+            selectedOption.value &&
+            selectedOption.dataset.categoryType !== selectedType
+        ) {
+            categorySelect.value = "";
+        }
+
+    }
+
+    transactionType.addEventListener("change", filterCategories);
+
+    filterCategories();
+}
+
     // Mobile sidebar
 
     function closeSidebar() {

@@ -625,3 +625,202 @@ body.light-theme .topbar {
         padding: 17px;
     }
 }
+
+
+/* Phase 5 - Transaction Management */
+
+.btn-add {
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.btn-add:hover {
+    background: var(--accent-hover);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+.btn-cancel {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    padding: 11px 18px;
+    border-radius: 9px;
+    font-size: 12px;
+}
+
+.btn-cancel:hover {
+    background: var(--bg-card);
+    color: var(--accent);
+}
+
+.transaction-count {
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(16, 185, 129, 0.1);
+    padding: 8px 12px;
+    border-radius: 20px;
+}
+
+.action-button {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    font-size: 11px;
+    transition: 0.2s;
+}
+
+.edit-action {
+    background: rgba(59, 130, 246, 0.12);
+    color: #60a5fa;
+}
+
+.delete-action {
+    background: rgba(248, 113, 113, 0.12);
+    color: #f87171;
+}
+
+.action-button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.2);
+    color: inherit;
+}
+
+/* Transaction form */
+
+.form-container {
+    max-width: 750px;
+    margin: 0 auto;
+}
+
+.form-container .dashboard-panel {
+    padding: 30px;
+}
+
+.form-label {
+    display: block;
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.form-control,
+.form-select {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+    font-size: 12px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+}
+
+.form-select option {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+.form-control::placeholder {
+    color: var(--text-secondary);
+}
+
+.form-control[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    cursor: pointer;
+}
+
+body.light-theme .form-control[type="date"]::-webkit-calendar-picker-indicator {
+    filter: none;
+}
+
+.form-container .text-danger {
+    display: block;
+    margin-top: 6px;
+    font-size: 11px;
+}
+
+body.light-theme .form-control,
+body.light-theme .form-select {
+    background-color: #ffffff;
+    color: #172033;
+}
+
+/* Delete confirmation */
+
+.delete-panel {
+    text-align: center;
+}
+
+.delete-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(248, 113, 113, 0.12);
+    color: #f87171;
+    font-size: 25px;
+}
+
+.delete-panel h4 {
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.delete-panel > p {
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.delete-details {
+    margin: 25px 0;
+    padding: 20px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.delete-details strong {
+    font-size: 13px;
+}
+
+.delete-details h3 {
+    color: #f87171;
+    font-weight: 800;
+    margin: 12px 0;
+}
+
+.delete-details small {
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+@media (max-width: 576px) {
+
+    .form-container .dashboard-panel {
+        padding: 20px;
+    }
+
+    .transaction-table {
+        min-width: 850px;
+    }
+}

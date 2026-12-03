@@ -1,0 +1,139 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}Transactions | FinTrack{% endblock %}
+{% block page_heading %}Transactions{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-welcome mb-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+        <div>
+            <h4>Transaction Management</h4>
+            <p>Manage your income and expenses in one place.</p>
+        </div>
+
+        <a href="{% url 'transaction_create' %}" class="btn btn-add">
+            <i class="fa-solid fa-plus me-2"></i>
+            Add Transaction
+        </a>
+
+    </div>
+
+</div>
+
+<div class="dashboard-panel">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h5>All Transactions</h5>
+            <p>Your recorded financial activities.</p>
+        </div>
+
+        <span class="transaction-count">
+            {{ transactions.count }} Records
+        </span>
+    </div>
+
+    {% if transactions %}
+
+    <div class="table-responsive">
+
+        <table class="table transaction-table align-middle">
+
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Payment</th>
+                    <th>Description</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for transaction in transactions %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ transaction.category.name }}</strong>
+                    </td>
+
+                    <td>
+                        {% if transaction.transaction_type == "income" %}
+                            <span class="type-income">Income</span>
+                        {% else %}
+                            <span class="type-expense">Expense</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if transaction.transaction_type == "income" %}
+                            <span class="income-text">
+                                +₹{{ transaction.amount|floatformat:2 }}
+                            </span>
+                        {% else %}
+                            <span class="expense-text">
+                                -₹{{ transaction.amount|floatformat:2 }}
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ transaction.date|date:"d M Y" }}</td>
+
+                    <td>{{ transaction.get_payment_method_display }}</td>
+
+                    <td>{{ transaction.description|default:"—"|truncatechars:30 }}</td>
+
+                    <td>
+                        <div class="d-flex gap-2">
+
+                            <a href="{% url 'transaction_update' transaction.pk %}"
+                               class="action-button edit-action"
+                               title="Edit transaction">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+
+                            <a href="{% url 'transaction_delete' transaction.pk %}"
+                               class="action-button delete-action"
+                               title="Delete transaction">
+                                <i class="fa-solid fa-trash"></i>
+                            </a>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <i class="fa-solid fa-receipt"></i>
+        <strong>No transactions found.</strong>
+        <span>Start managing your finances by adding your first transaction.</span>
+
+        <a href="{% url 'transaction_create' %}" class="btn btn-add mt-3">
+            <i class="fa-solid fa-plus me-2"></i>
+            Add Your First Transaction
+        </a>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -13,6 +13,13 @@ from .models import Category, Transaction, Budget
 
 from django.utils import timezone
 
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect
+
+from .forms import TransactionForm
+
 def get_month_start(year, month):
     return date(year, month, 1)
 
@@ -242,3 +249,143 @@ def dashboard(request):
     }
 
     return render(request, "core/dashboard.html", context)
+
+
+@login_required
+def transaction_list(request):
+
+    transactions = Transaction.objects.filter(
+        user=request.user
+    ).select_related(
+        "category"
+    )
+
+    context = {
+        "transactions": transactions,
+    }
+
+    return render(
+        request,
+        "core/transaction_list.html",
+        context
+    )
+
+
+@login_required
+def transaction_create(request):
+
+    if request.method == "POST":
+
+        form = TransactionForm(
+            request.POST,
+            user=request.user
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                "Transaction added successfully!"
+            )
+
+            return redirect("transaction_list")
+
+        messages.error(
+            request,
+            "Please correct the errors below."
+        )
+
+    else:
+
+        form = TransactionForm(user=request.user)
+
+    return render(
+        request,
+        "core/transaction_form.html",
+        {
+            "form": form,
+            "page_title": "Add Transaction",
+        }
+    )
+
+
+@login_required
+def transaction_update(request, pk):
+
+    transaction = get_object_or_404(
+        Transaction,
+        pk=pk,
+        user=request.user
+    )
+
+    if request.method == "POST":
+
+        form = TransactionForm(
+            request.POST,
+            instance=transaction,
+            user=request.user
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                "Transaction updated successfully!"
+            )
+
+            return redirect("transaction_list")
+
+        messages.error(
+            request,
+            "Please correct the errors below."
+        )
+
+    else:
+
+        form = TransactionForm(
+            instance=transaction,
+            user=request.user
+        )
+
+    return render(
+        request,
+        "core/transaction_form.html",
+        {
+            "form": form,
+            "page_title": "Edit Transaction",
+            "transaction": transaction,
+        }
+    )
+
+
+@login_required
+def transaction_delete(request, pk):
+
+    transaction = get_object_or_404(
+        Transaction,
+        pk=pk,
+        user=request.user
+    )
+
+    if request.method == "POST":
+
+        transaction.delete()
+
+        messages.success(
+            request,
+            "Transaction deleted successfully!"
+        )
+
+        return redirect("transaction_list")
+
+    return render(
+        request,
+        "core/transaction_confirm_delete.html",
+        {
+            "transaction": transaction,
+        }
+    )

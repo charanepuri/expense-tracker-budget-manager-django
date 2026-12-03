@@ -1,0 +1,101 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}{{ page_title }} | FinTrack{% endblock %}
+{% block page_heading %}{{ page_title }}{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-welcome mb-4">
+    <h4>{{ page_title }}</h4>
+    <p>Enter the details of your financial transaction.</p>
+</div>
+
+<div class="form-container">
+
+    <div class="dashboard-panel">
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="mb-4">
+                <label class="form-label">Transaction Type</label>
+                {{ form.transaction_type }}
+
+                {% for error in form.transaction_type.errors %}
+                    <small class="text-danger">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Category</label>
+                {{ form.category }}
+
+                {% for error in form.category.errors %}
+                    <small class="text-danger">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Amount (₹)</label>
+                {{ form.amount }}
+
+                {% for error in form.amount.errors %}
+                    <small class="text-danger">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Transaction Date</label>
+                {{ form.date }}
+
+                {% for error in form.date.errors %}
+                    <small class="text-danger">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Payment Method</label>
+                {{ form.payment_method }}
+
+                {% for error in form.payment_method.errors %}
+                    <small class="text-danger">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Description</label>
+                {{ form.description }}
+
+                {% for error in form.description.errors %}
+                    <small class="text-danger">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="d-flex gap-3 flex-wrap">
+
+                <button type="submit" class="btn btn-add">
+                    <i class="fa-solid fa-check me-2"></i>
+                    Save Transaction
+                </button>
+
+                <a href="{% url 'transaction_list' %}" class="btn btn-cancel">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
