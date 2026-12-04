@@ -28,6 +28,10 @@ from .category_forms import CategoryForm
 
 from .budget_forms import BudgetForm
 
+from django.core.paginator import Paginator
+from django.db.models import Q, Sum
+from decimal import Decimal
+
 def get_month_start(year, month):
     return date(year, month, 1)
 
@@ -268,8 +272,166 @@ def dashboard(request):
     return render(request, "core/dashboard.html", context)
 
 
-@login_required
+from datetime import date
+
+from django.core.paginator import Paginator
+from django.db.models import Q, Sum
+from django.shortcuts import render
+
+from .models import Category, Transaction
+
+
 def transaction_list(request):
+    user = request.user
+
+    # Start with transactions belonging to the logged-in user.
+    transactions = (
+        Transaction.objects
+        .filter(user=user)
+        .select_related("category")
+    )
+
+    # Read filter values from the URL.
+    search_query = request.GET.get("q", "").strip()
+    transaction_type = request.GET.get("type", "")
+    category_id = request.GET.get("category", "")
+    payment_method = request.GET.get("payment_method", "")
+    start_date_value = request.GET.get("start_date", "")
+    end_date_value = request.GET.get("end_date", "")
+    sort_by = request.GET.get("sort", "-date")
+
+    filter_error = ""
+
+    # 1. Search by description.
+    if search_query:
+        transactions = transactions.filter(
+            Q(description__icontains=search_query)
+        )
+
+    # 2. Filter by transaction type.
+    valid_types = dict(Transaction.TransactionType.choices)
+
+    if transaction_type in valid_types:
+        transactions = transactions.filter(
+            transaction_type=transaction_type
+        )
+    else:
+        transaction_type = ""
+
+    # 3. Filter by category.
+    categories = Category.objects.filter(user=user).order_by("name")
+
+    if category_id.isdigit():
+        category_exists = categories.filter(pk=int(category_id)).exists()
+
+        if category_exists:
+            transactions = transactions.filter(
+                category_id=int(category_id)
+            )
+        else:
+            category_id = ""
+
+    # 4. Filter by payment method.
+    valid_payment_methods = dict(Transaction.PaymentMethod.choices)
+
+    if payment_method in valid_payment_methods:
+        transactions = transactions.filter(
+            payment_method=payment_method
+        )
+    else:
+        payment_method = ""
+
+    # 5. Filter by date range.
+    start_date = None
+    end_date = None
+
+    try:
+        if start_date_value:
+            start_date = date.fromisoformat(start_date_value)
+
+        if end_date_value:
+            end_date = date.fromisoformat(end_date_value)
+
+        if start_date and end_date and start_date > end_date:
+            filter_error = "Start date cannot be after end date."
+            start_date = None
+            end_date = None
+
+    except ValueError:
+        filter_error = "Please enter valid dates."
+        start_date = None
+        end_date = None
+
+    if start_date:
+        transactions = transactions.filter(date__gte=start_date)
+
+    if end_date:
+        transactions = transactions.filter(date__lte=end_date)
+
+    # 6. Sorting.
+    sort_options = {
+        "-date": "-date",
+        "date": "date",
+        "-amount": "-amount",
+        "amount": "amount",
+    }
+
+    if sort_by not in sort_options:
+        sort_by = "-date"
+
+    transactions = transactions.order_by(
+        sort_options[sort_by], "-created_at"
+    )
+
+    # 7. Calculate totals for the filtered transactions.
+    summary = transactions.aggregate(
+        total_income=Sum(
+            "amount",
+            filter=Q(transaction_type=Transaction.TransactionType.INCOME),
+        ),
+        total_expense=Sum(
+            "amount",
+            filter=Q(transaction_type=Transaction.TransactionType.EXPENSE),
+        ),
+    )
+
+    total_income = summary["total_income"] or Decimal("0.00")
+    total_expense = summary["total_expense"] or Decimal("0.00")
+    filtered_balance = total_income - total_expense
+
+    total_transactions = transactions.count()
+
+    # 8. Pagination: 10 records per page.
+    paginator = Paginator(transactions, 10)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    # Preserve active filters when navigating between pages.
+    query_params = request.GET.copy()
+    query_params.pop("page", None)
+    querystring = query_params.urlencode()
+
+    context = {
+        "page_obj": page_obj,
+        "transactions": page_obj.object_list,
+        "categories": categories,
+        "transaction_types": Transaction.TransactionType.choices,
+        "payment_methods": Transaction.PaymentMethod.choices,
+        "search_query": search_query,
+        "selected_type": transaction_type,
+        "selected_category": category_id,
+        "selected_payment_method": payment_method,
+        "start_date": start_date_value,
+        "end_date": end_date_value,
+        "sort_by": sort_by,
+        "filter_error": filter_error,
+        "total_income": total_income,
+        "total_expense": total_expense,
+        "filtered_balance": filtered_balance,
+        "total_transactions": total_transactions,
+        "querystring": querystring,
+    }
+
+    return render(request, "core/transaction_list.html", context)---------------------------------
 
     transactions = Transaction.objects.filter(
         user=request.user

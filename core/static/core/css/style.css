@@ -1022,3 +1022,59 @@ body.light-theme .form-select {
         font-size: 13px;
     }
 }
+
+/* Phase 8 - Transaction History */
+
+.pagination .page-link {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border-color: var(--border);
+}
+
+.pagination .page-item.active .page-link {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+}
+
+.pagination .page-item.disabled .page-link {
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.stat-card {
+    height: 100%;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-card);
+}
+
+.stat-card span {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.stat-card h3 {
+    margin-top: 12px;
+    font-weight: 700;
+}
+
+@media (max-width: 768px) {
+    .page-header {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .page-header .btn {
+        width: 100%;
+    }
+
+    .stat-card {
+        padding: 16px;
+    }
+}
