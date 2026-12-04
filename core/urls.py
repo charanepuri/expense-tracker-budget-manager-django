@@ -68,4 +68,31 @@ path(
 ),
 
 
+# Budget Management
+
+path(
+    "budgets/",
+    views.budget_list,
+    name="budget_list"
+),
+
+path(
+    "budgets/add/",
+    views.budget_create,
+    name="budget_create"
+),
+
+path(
+    "budgets/edit/<int:pk>/",
+    views.budget_update,
+    name="budget_update"
+),
+
+path(
+    "budgets/delete/<int:pk>/",
+    views.budget_delete,
+    name="budget_delete"
+),
+
+
 ]

@@ -141,45 +141,65 @@
 
 <!-- Budget Overview -->
 
-<div class="dashboard-panel mt-4">
 
-    <h5>Budget Overview</h5>
-    <p>Track your category-wise monthly budget utilization.</p>
+{% for budget in budget_data %}
 
-    {% for budget in budget_data %}
+<div class="budget-item">
 
-    <div class="budget-item">
+    <div class="budget-info">
+        <strong>{{ budget.category }}</strong>
 
-        <div class="budget-info">
-            <strong>{{ budget.category }}</strong>
-            <span>₹{{ budget.spent|floatformat:2 }} /
-                ₹{{ budget.amount|floatformat:2 }}</span>
+        <span>
+            ₹{{ budget.spent|floatformat:2 }} /
+            ₹{{ budget.amount|floatformat:2 }}
+        </span>
+    </div>
+
+    <div class="budget-progress">
+
+        <div class="budget-progress-bar
+            {% if budget.status == 'exceeded' %}
+                over-budget
+            {% elif budget.status == 'warning' %}
+                warning-budget
+            {% endif %}"
+            style="width: {{ budget.progress_width }}%;">
         </div>
-
-        <div class="budget-progress">
-            <div
-                class="budget-progress-bar {% if budget.percentage >= 100 %}over-budget{% endif %}"
-                style="width: {{ budget.progress_width }}%;"
-            ></div>
-        </div>
-
-        <small>
-            {{ budget.percentage|floatformat:1 }}% utilized
-            · Remaining: ₹{{ budget.remaining|floatformat:2 }}
-        </small>
 
     </div>
 
-    {% empty %}
+    <small>
+        {{ budget.percentage|floatformat:1 }}% utilized
+        · Remaining: ₹{{ budget.remaining|floatformat:2 }}
+    </small>
 
-    <div class="empty-state">
-        <i class="fa-solid fa-wallet"></i>
-        <span>No monthly budgets have been created yet.</span>
-    </div>
+    {% if budget.status == "exceeded" %}
 
-    {% endfor %}
+        <div class="budget-alert alert-danger">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            Budget exceeded!
+        </div>
+
+    {% elif budget.status == "warning" %}
+
+        <div class="budget-alert alert-warning">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            Approaching budget limit.
+        </div>
+
+    {% endif %}
 
 </div>
+
+{% empty %}
+
+<div class="empty-state">
+    <i class="fa-solid fa-wallet"></i>
+    <span>No monthly budgets available yet.</span>
+</div>
+
+{% endfor %}
+
 
 <!-- Recent Transactions -->
 

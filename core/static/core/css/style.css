@@ -885,3 +885,140 @@ body.light-theme .form-select {
         text-align: center;
     }
 }
+
+
+/* Phase 7 - Budget Management */
+
+.budget-card {
+    height: 100%;
+    padding: 22px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.budget-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+}
+
+.budget-card h6 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.budget-status {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.budget-status.normal {
+    background: rgba(16, 185, 129, 0.12);
+    color: #10b981;
+}
+
+.budget-status.warning {
+    background: rgba(245, 158, 11, 0.12);
+    color: #f59e0b;
+}
+
+.budget-status.exceeded {
+    background: rgba(248, 113, 113, 0.12);
+    color: #f87171;
+}
+
+.budget-amounts {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 25px 0 15px;
+}
+
+.budget-amounts div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.budget-amounts small {
+    font-size: 10px;
+    color: var(--text-secondary);
+}
+
+.budget-amounts strong {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.budget-progress {
+    height: 9px;
+    background: var(--bg-hover);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.budget-progress-bar {
+    height: 100%;
+    background: #10b981;
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
+
+.budget-progress-bar.warning-budget {
+    background: #f59e0b;
+}
+
+.budget-progress-bar.over-budget {
+    background: #ef4444;
+}
+
+.budget-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--text-secondary);
+    font-size: 10px;
+}
+
+.budget-alert {
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-top: 15px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.budget-warning-text {
+    color: #f59e0b;
+}
+
+.budget-alert.alert-warning {
+    background: rgba(245, 158, 11, 0.12);
+    color: #f59e0b;
+}
+
+.budget-alert.alert-danger {
+    background: rgba(248, 113, 113, 0.12);
+    color: #f87171;
+}
+
+@media (max-width: 576px) {
+
+    .budget-card {
+        padding: 17px;
+    }
+
+    .budget-footer {
+        flex-direction: column;
+    }
+
+    .budget-amounts strong {
+        font-size: 13px;
+    }
+}

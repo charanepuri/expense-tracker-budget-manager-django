@@ -26,6 +26,7 @@ from django.db.models.deletion import ProtectedError
 
 from .category_forms import CategoryForm
 
+from .budget_forms import BudgetForm
 
 def get_month_start(year, month):
     return date(year, month, 1)
@@ -135,6 +136,13 @@ def dashboard(request):
                 if budget.amount > 0 else 0
             )
 
+
+            status = (
+                "exceeded" if percentage >= 100
+                else "warning" if percentage >= 80
+                else "normal"
+            )
+
             budget_data.append({
                 "category": budget.category.name,
                 "amount": float(budget.amount),
@@ -142,7 +150,9 @@ def dashboard(request):
                 "remaining": float(budget.amount - spent),
                 "percentage": round(percentage, 2),
                 "progress_width": min(percentage, 100),
+                "status": status,
             })
+
 
         # Expense category breakdown
 
@@ -577,5 +587,198 @@ def category_delete(request, pk):
         "core/category_confirm_delete.html",
         {
             "category": category,
+        }
+    )
+
+
+@login_required
+def budget_list(request):
+
+    today = timezone.localdate()
+
+    budgets = Budget.objects.filter(
+        user=request.user
+    ).select_related(
+        "category"
+    ).order_by(
+        "-month", "category__name"
+    )
+
+    budget_records = []
+
+    for budget in budgets:
+
+        spent = budget.spent_amount
+        remaining = budget.amount - spent
+
+        percentage = (
+            float(spent / budget.amount * 100)
+            if budget.amount > 0 else 0
+        )
+
+        if percentage >= 100:
+            status = "exceeded"
+            alert = "Budget exceeded!"
+
+        elif percentage >= 80:
+            status = "warning"
+            alert = "Approaching budget limit"
+
+        else:
+            status = "normal"
+            alert = "Within budget"
+
+        budget_records.append({
+            "object": budget,
+            "spent": spent,
+            "remaining": remaining,
+            "percentage": round(percentage, 2),
+            "progress_width": min(percentage, 100),
+            "status": status,
+            "alert": alert,
+        })
+
+    current_month_budgets = [
+        item for item in budget_records
+        if item["object"].month.year == today.year
+        and item["object"].month.month == today.month
+    ]
+
+    context = {
+        "budget_records": budget_records,
+        "current_month_budgets": current_month_budgets,
+        "total_budgets": len(budget_records),
+        "current_month": today,
+        "total_budget_amount": sum(
+            (item["object"].amount for item in current_month_budgets),
+            Decimal("0.00")
+        ),
+        "total_spent": sum(
+            (item["spent"] for item in current_month_budgets),
+            Decimal("0.00")
+        ),
+        "exceeded_count": sum(
+            item["status"] == "exceeded"
+            for item in current_month_budgets
+        ),
+        "warning_count": sum(
+            item["status"] == "warning"
+            for item in current_month_budgets
+        ),
+    }
+
+    return render(
+        request,
+        "core/budget_list.html",
+        context
+    )
+
+
+@login_required
+def budget_create(request):
+
+    if request.method == "POST":
+
+        form = BudgetForm(
+            request.POST,
+            user=request.user
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                "Monthly budget created successfully!"
+            )
+
+            return redirect("budget_list")
+
+    else:
+
+        form = BudgetForm(user=request.user)
+
+    return render(
+        request,
+        "core/budget_form.html",
+        {
+            "form": form,
+            "page_title": "Create Budget",
+        }
+    )
+
+
+@login_required
+def budget_update(request, pk):
+
+    budget = get_object_or_404(
+        Budget,
+        pk=pk,
+        user=request.user
+    )
+
+    if request.method == "POST":
+
+        form = BudgetForm(
+            request.POST,
+            instance=budget,
+            user=request.user
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                "Budget updated successfully!"
+            )
+
+            return redirect("budget_list")
+
+    else:
+
+        form = BudgetForm(
+            instance=budget,
+            user=request.user
+        )
+
+    return render(
+        request,
+        "core/budget_form.html",
+        {
+            "form": form,
+            "page_title": "Edit Budget",
+            "budget": budget,
+        }
+    )
+
+
+@login_required
+def budget_delete(request, pk):
+
+    budget = get_object_or_404(
+        Budget,
+        pk=pk,
+        user=request.user
+    )
+
+    if request.method == "POST":
+
+        budget.delete()
+
+        messages.success(
+            request,
+            "Budget deleted successfully!"
+        )
+
+        return redirect("budget_list")
+
+    return render(
+        request,
+        "core/budget_confirm_delete.html",
+        {
+            "budget": budget,
         }
     )
